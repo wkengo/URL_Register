@@ -1,0 +1,2 @@
+# URL_Register
+Googleスプレッドシートの公開CSVを表示するURL記録台帳
