@@ -699,7 +699,7 @@ async function copyDetailURL() {
 }
 
 function controls(disabled) {
-  for (const id of ['query', 'reload', 'reset', 'sort', 'copySearchURL', 'favoritesOnly', 'typeFilter']) $(id).disabled = disabled;
+  for (const id of ['query', 'reset', 'sort', 'copySearchURL', 'favoritesOnly', 'typeFilter']) $(id).disabled = disabled;
   for (const button of sortHeadings) button.disabled = disabled;
 }
 
@@ -743,7 +743,6 @@ async function load() {
   } finally {
     state.busy = false;
     controls(!state.loaded);
-    $('reload').disabled = false;
   }
 }
 
@@ -812,11 +811,9 @@ for (const button of sortHeadings) {
   });
 }
 $('sort').addEventListener('change', render);
-$('reload').addEventListener('click', load);
 $('retryDictionary').addEventListener('click', loadReadings);
 $('copySearchURL').addEventListener('click', copySearchURL);
 $('copyDetailURL').addEventListener('click', copyDetailURL);
-$('help').addEventListener('click', () => $('helpDialog').showModal());
 $('contactAdmin').addEventListener('click', () => {
   const button = $('contactAdmin');
   const options = $('contactOptions');
@@ -902,8 +899,21 @@ window.addEventListener('storage', event => {
   render();
 });
 const mobile = matchMedia('(max-width:760px)');
-$('filters').open = !mobile.matches;
-mobile.addEventListener('change', () => { $('filters').open = !mobile.matches; });
+const quickFilters = $('quickFilters');
+const sortBox = $('sort').closest('.sortbox');
+const headerControls = sortBox.parentElement;
+const searchBar = quickFilters.parentElement;
+function placeFilters() {
+  $('filters').open = !mobile.matches;
+  if (mobile.matches) {
+    $('filterBody').prepend(sortBox, quickFilters);
+  } else {
+    headerControls.append(sortBox);
+    searchBar.append(quickFilters);
+  }
+}
+placeFilters();
+mobile.addEventListener('change', placeFilters);
 new ResizeObserver(() => {
   document.documentElement.style.setProperty('--top-height', $('top').getBoundingClientRect().height + 'px');
 }).observe($('top'));

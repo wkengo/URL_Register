@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <title>URL Register</title>
-<link rel="stylesheet" href="assets/style.css?v=12">
+<link rel="stylesheet" href="assets/style.css?v=13">
 <script defer src="assets/config.js?v=3"></script>
 <script defer src="assets/sheets.js?v=3"></script>
 <script defer src="assets/zip.js?v=1"></script>
 <script defer src="assets/search.js?v=3"></script>
-<script defer src="assets/app.js?v=18"></script>
+<script defer src="assets/app.js?v=19"></script>
 </head>
 <body>
 <header class="top" id="top">
@@ -21,19 +21,17 @@
       <label class="sortbox" for="sort">並び順
         <select id="sort" disabled><option value="original">台帳の順</option></select>
       </label>
-      <button id="reload" type="button" disabled>データ再読込</button>
-      <button id="help" type="button">使い方</button>
     </div>
   </div>
   <div class="searchbar">
     <div class="searchbox">
-      <input id="query" type="search" aria-label="台帳を検索" placeholder="ひらがな・タイトル・コメントなどで検索" autocomplete="off" disabled>
+      <input id="query" type="search" aria-label="台帳を検索" placeholder="タイトル・コメント・かなで検索" autocomplete="off" disabled>
       <button id="clearQuery" type="button" aria-label="検索文字を消す" hidden>×</button>
     </div>
     <span class="count" id="count" role="status">読込中</span>
     <button id="reset" type="button" disabled>すべて解除</button>
-    <button id="copySearchURL" type="button" disabled>検索URLをコピー</button>
-    <div class="search-filters">
+    <button id="copySearchURL" type="button" aria-label="検索URLをコピー" disabled><span class="copy-label-wide">検索URLをコピー</span><span class="copy-label-short">URLコピー</span></button>
+    <div class="search-filters" id="quickFilters">
       <label class="type-filter" for="typeFilter">種別
         <select id="typeFilter" disabled><option value="">すべて</option></select>
       </label>
@@ -53,7 +51,7 @@
 <div class="workspace">
   <details class="sidebar" id="filters" open>
     <summary>絞り込み</summary>
-    <div class="sidebody">
+    <div class="sidebody" id="filterBody">
       <section class="facet" aria-label="大分類と中分類">
         <h2>大分類<button type="button" id="clearCategory" disabled>解除</button></h2>
         <div id="categoryFacets"></div>
@@ -138,19 +136,6 @@
     </dl>
   </div>
   <div class="dialogfoot"><a class="searchlink" id="detailLink" target="_blank" rel="noopener noreferrer">開く ↗</a><span id="detailLinkState" hidden></span></div>
-</dialog>
-<dialog id="helpDialog" aria-labelledby="helpTitle">
-  <div class="dialoghead"><h2 id="helpTitle">使い方</h2><button type="button" data-close="helpDialog">閉じる</button></div>
-  <div class="dialogbody helpbody">
-    <p>タイトルや「開く ↗」をクリックするか、行をダブルクリックすると、登録先を別タブで開きます。行を右クリックするか「詳細」を押すと、項目の詳細を表示します。</p>
-    <p>左側で大分類を選ぶと中分類、ソース元を選ぶと種別が開きます。通常クリックは同じ絞り込み欄で1件、Ctrlを押しながらクリックすると複数選択できます。</p>
-    <p>画面上部の「種別」では、ソース元を選ばずに絞り込めます。「すべて」を選ぶと種別の指定を解除できます。</p>
-    <p>行をチェックすると灰色になります。☆でお気に入りを登録し、「お気に入りのみ」で絞り込めます。チェックとお気に入りは、このブラウザーに保存されます。</p>
-    <p>おすすめ度はスプレッドシートに1～3を入力すると、★の数で表示されます。画面上部の「★」「★★」「★★★」で絞り込めます。未入力は「－」です。</p>
-    <p>列見出しをクリックすると昇順、もう一度クリックすると降順になります。「台帳の順」で元に戻せます。</p>
-    <p>スペース区切りでAND検索します。ひらがなで漢字の読みを探せます。辞書にない固有名詞は元の表記で検索してください。</p>
-    <p>詳細の「メールで紹介」を押すと、タイトルとURL入りの下書きが開きます。「管理者へ連絡」で用件を選ぶと、メールの内容が表示されます。メールアプリが開かない場合は、宛先・件名・本文をコピーできます。スプレッドシートを更新したら「データ再読込」を押してください。</p>
-  </div>
 </dialog>
 <dialog id="shareDialog" aria-labelledby="shareTitle">
   <div class="dialoghead"><h2 id="shareTitle">検索URL</h2><button type="button" data-close="shareDialog">閉じる</button></div>
