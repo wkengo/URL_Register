@@ -1,0 +1,17 @@
+﻿URL記録台帳　GitHub Pages版
+
+1. ZIPを解凍し、URL_Register フォルダーを開きます。
+2. このフォルダーの中身を、GitHub Pagesで使用するリポジトリの公開元のフォルダーに配置します。
+   index.html と assets が公開元の直下に来るようにします。
+3. GitHubの Settings → Pages で、公開元に使うブランチとフォルダーを設定します。
+4. 発行されたページを開き、一覧を表示できることを確認します。
+
+データは同梱の assets/config.js で設定済みの「台帳」タブの公開CSVから読み込みます。
+Googleスプレッドシートを編集した後は、自動再公開の反映を待ち、画面で「データ再読込」を押します。
+URL列は、リンク先のURLそのものがセルに表示されるように入力してください。
+
+管理者設定タブは非公開です。公開してよい連絡先を載せる場合は、assets/config.js の
+contactEmail を設定すると、詳細画面に「管理者へ連絡」ボタンが出ます。
+
+参考
+https://docs.github.com/ja/pages/getting-started-with-github-pages/creating-a-github-pages-site

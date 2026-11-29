@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>URL Register</title>
+<link rel="stylesheet" href="assets/style.css?v=12">
+<script defer src="assets/config.js?v=3"></script>
+<script defer src="assets/sheets.js?v=3"></script>
+<script defer src="assets/zip.js?v=1"></script>
+<script defer src="assets/search.js?v=3"></script>
+<script defer src="assets/app.js?v=18"></script>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="topline">
+    <h1><a id="pageTitle" href="./index.html" title="初期表示に戻る">URL Register</a></h1>
+    <div class="right">
+      <label class="favorite-filter"><input id="favoritesOnly" type="checkbox" disabled> お気に入りのみ</label>
+      <label class="sortbox" for="sort">並び順
+        <select id="sort" disabled><option value="original">台帳の順</option></select>
+      </label>
+      <button id="reload" type="button" disabled>データ再読込</button>
+      <button id="help" type="button">使い方</button>
+    </div>
+  </div>
+  <div class="searchbar">
+    <div class="searchbox">
+      <input id="query" type="search" aria-label="台帳を検索" placeholder="ひらがな・タイトル・コメントなどで検索" autocomplete="off" disabled>
+      <button id="clearQuery" type="button" aria-label="検索文字を消す" hidden>×</button>
+    </div>
+    <span class="count" id="count" role="status">読込中</span>
+    <button id="reset" type="button" disabled>すべて解除</button>
+    <button id="copySearchURL" type="button" disabled>検索URLをコピー</button>
+    <div class="search-filters">
+      <label class="type-filter" for="typeFilter">種別
+        <select id="typeFilter" disabled><option value="">すべて</option></select>
+      </label>
+      <section class="rating-filter" aria-labelledby="ratingFilterTitle">
+        <h2 id="ratingFilterTitle">おすすめ度</h2>
+        <div id="ratingFacets" class="rating-facets"></div>
+        <button type="button" id="clearRating" aria-label="おすすめ度の絞り込みを解除" disabled>解除</button>
+      </section>
+    </div>
+  </div>
+  <div class="meta">
+    <span id="searchMessage" role="status"></span>
+    <button id="retryDictionary" type="button" hidden>読み辞書を再読込</button>
+    <span id="shareMessage" class="sharemessage" role="status"></span>
+  </div>
+</header>
+<div class="workspace">
+  <details class="sidebar" id="filters" open>
+    <summary>絞り込み</summary>
+    <div class="sidebody">
+      <section class="facet" aria-label="大分類と中分類">
+        <h2>大分類<button type="button" id="clearCategory" disabled>解除</button></h2>
+        <div id="categoryFacets"></div>
+      </section>
+      <section class="facet" aria-label="ソース元と種別">
+        <h2>ソース元<button type="button" id="clearSource" disabled>解除</button></h2>
+        <div id="sourceFacets"></div>
+      </section>
+    </div>
+  </details>
+  <main class="main">
+    <div id="status" class="status" role="status">Googleスプレッドシート読込中…</div>
+    <div class="selected" id="selected"></div>
+    <div class="tablewrap" role="region" aria-label="URL記録の一覧" tabindex="0">
+      <table aria-label="URL記録の一覧">
+        <colgroup><col class="markcol"><col class="markcol"><col class="termcol"><col class="summarycol list-extra"><col class="categorycol list-extra"><col class="middlecol list-extra"><col class="sourcecol list-extra"><col class="typecol list-extra"><col class="ratingcol list-extra"><col class="actioncol"></colgroup>
+        <thead><tr>
+          <th scope="col" class="mark-cell" aria-label="チェック" title="チェック">✓</th>
+          <th scope="col" class="mark-cell" aria-label="お気に入り" title="お気に入り">☆</th>
+          <th scope="col"><button type="button" class="sort-heading" data-sort="title" disabled>タイトル</button></th>
+          <th scope="col" class="list-extra"><button type="button" class="sort-heading" data-sort="comment" disabled>コメント</button></th>
+          <th scope="col" class="list-extra"><button type="button" class="sort-heading" data-sort="category" disabled>大分類</button></th>
+          <th scope="col" class="list-extra"><button type="button" class="sort-heading" data-sort="middle" disabled>中分類</button></th>
+          <th scope="col" class="list-extra"><button type="button" class="sort-heading" data-sort="source" disabled>ソース元</button></th>
+          <th scope="col" class="list-extra"><button type="button" class="sort-heading" data-sort="type" disabled>種別</button></th>
+          <th scope="col" class="list-extra"><button type="button" class="sort-heading" data-sort="rating" disabled>おすすめ度</button></th>
+          <th scope="col">操作</th>
+        </tr></thead>
+        <tbody id="results"></tbody>
+      </table>
+      <div class="empty" id="empty" hidden>該当する項目がありません。</div>
+    </div>
+  </main>
+</div>
+<dialog id="detail" aria-labelledby="detailTitle">
+  <div class="dialoghead">
+    <h2 id="detailTitle"></h2>
+    <div class="detailactions">
+      <a id="emailIntro" class="searchlink">メールで紹介</a>
+      <button id="contactAdmin" type="button" aria-expanded="false" aria-controls="contactOptions">管理者へ連絡</button>
+      <button id="copyDetailURL" type="button">詳細URLをコピー</button>
+      <button type="button" data-close="detail" aria-label="詳細を閉じる" autofocus>閉じる</button>
+    </div>
+  </div>
+  <div class="dialogbody">
+    <div class="status error" id="contactIssue" role="status" hidden></div>
+    <div id="contactOptions" class="contact-options" hidden role="group" aria-label="連絡の用件">
+      <a class="searchlink" data-reason="リンク切れ">リンク切れ</a>
+      <a class="searchlink" data-reason="アクセスできない">アクセスできない</a>
+      <a class="searchlink" data-reason="掲載内容の修正">掲載内容の修正</a>
+      <a class="searchlink" data-reason="その他">その他</a>
+    </div>
+    <section id="contactDraft" class="contact-draft" aria-label="管理者への連絡メール" hidden>
+      <div class="contact-draft-actions">
+        <a id="openContactDraft" class="searchlink">メールアプリで開く</a>
+        <span>メールアプリが開かない場合は、各欄をコピーして貼り付けてください。</span>
+      </div>
+      <div class="contact-draft-field">
+        <label for="contactTo">宛先</label><input id="contactTo" type="text" readonly>
+        <button type="button" data-copy-contact="contactTo">宛先をコピー</button>
+      </div>
+      <div class="contact-draft-field">
+        <label for="contactSubject">件名</label><input id="contactSubject" type="text" readonly>
+        <button type="button" data-copy-contact="contactSubject">件名をコピー</button>
+      </div>
+      <div class="contact-draft-field">
+        <label for="contactBody">本文</label><textarea id="contactBody" rows="4" readonly></textarea>
+        <button type="button" data-copy-contact="contactBody">本文をコピー</button>
+      </div>
+      <div id="contactCopyStatus" role="status"></div>
+    </section>
+    <div id="detailCopyMessage" role="status"></div>
+    <input id="detailManualURL" class="shareurl" type="text" aria-label="共有する詳細URL" readonly hidden>
+    <dl class="detail-fields">
+      <div><dt>大分類</dt><dd id="detailCategory"></dd></div>
+      <div><dt>中分類</dt><dd id="detailMiddle"></dd></div>
+      <div><dt>種別</dt><dd id="detailType"></dd></div>
+      <div><dt>ソース元</dt><dd id="detailSource"></dd></div>
+      <div><dt>おすすめ度</dt><dd id="detailRating"></dd></div>
+      <div class="full-field"><dt>コメント</dt><dd id="detailComment"></dd></div>
+      <div class="full-field"><dt>URL</dt><dd id="detailURL"></dd></div>
+    </dl>
+  </div>
+  <div class="dialogfoot"><a class="searchlink" id="detailLink" target="_blank" rel="noopener noreferrer">開く ↗</a><span id="detailLinkState" hidden></span></div>
+</dialog>
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="dialoghead"><h2 id="helpTitle">使い方</h2><button type="button" data-close="helpDialog">閉じる</button></div>
+  <div class="dialogbody helpbody">
+    <p>タイトルや「開く ↗」をクリックするか、行をダブルクリックすると、登録先を別タブで開きます。行を右クリックするか「詳細」を押すと、項目の詳細を表示します。</p>
+    <p>左側で大分類を選ぶと中分類、ソース元を選ぶと種別が開きます。通常クリックは同じ絞り込み欄で1件、Ctrlを押しながらクリックすると複数選択できます。</p>
+    <p>画面上部の「種別」では、ソース元を選ばずに絞り込めます。「すべて」を選ぶと種別の指定を解除できます。</p>
+    <p>行をチェックすると灰色になります。☆でお気に入りを登録し、「お気に入りのみ」で絞り込めます。チェックとお気に入りは、このブラウザーに保存されます。</p>
+    <p>おすすめ度はスプレッドシートに1～3を入力すると、★の数で表示されます。画面上部の「★」「★★」「★★★」で絞り込めます。未入力は「－」です。</p>
+    <p>列見出しをクリックすると昇順、もう一度クリックすると降順になります。「台帳の順」で元に戻せます。</p>
+    <p>スペース区切りでAND検索します。ひらがなで漢字の読みを探せます。辞書にない固有名詞は元の表記で検索してください。</p>
+    <p>詳細の「メールで紹介」を押すと、タイトルとURL入りの下書きが開きます。「管理者へ連絡」で用件を選ぶと、メールの内容が表示されます。メールアプリが開かない場合は、宛先・件名・本文をコピーできます。スプレッドシートを更新したら「データ再読込」を押してください。</p>
+  </div>
+</dialog>
+<dialog id="shareDialog" aria-labelledby="shareTitle">
+  <div class="dialoghead"><h2 id="shareTitle">検索URL</h2><button type="button" data-close="shareDialog">閉じる</button></div>
+  <div class="dialogbody">
+    <p>下のURLをコピーしてください。</p><input id="shareURL" class="shareurl" type="text" aria-label="共有する検索URL" readonly>
+  </div>
+</dialog>
+</body>
+</html>
